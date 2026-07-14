@@ -71,3 +71,27 @@ class CollectionEntry(db.Model):
             "date_added": self.date_added.isoformat(),
             "rating": self.rating,
         }
+
+
+class WatchlistEntry(db.Model):
+    """Represents a film a user wants to watch (saved for later)."""
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    user_id = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
+    film_id = db.Column(db.String(36), db.ForeignKey("film.id"), nullable=False)
+    date_added = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    # Defaults to public: watchlists are meant to be shared (e.g. "what my
+    # friends want to watch"), matching how similar film-logging apps treat
+    # this list by default. Unlike a diary/collection entry, a watchlist item
+    # has no personal rating or review attached, so the privacy cost of
+    # exposing it by default is low. Users can still set public=False per
+    # entry to opt a specific film out.
+    public = db.Column(db.Boolean, default=True)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "film_id": self.film_id,
+            "date_added": self.date_added.isoformat(),
+            "public": self.public,
+        }
