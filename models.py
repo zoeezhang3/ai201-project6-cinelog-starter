@@ -87,6 +87,10 @@ class WatchlistEntry(db.Model):
     # entry to opt a specific film out.
     public = db.Column(db.Boolean, default=True)
 
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "film_id", name="unique_user_film_watchlist"),
+    )
+
     def to_dict(self):
         return {
             "id": self.id,
